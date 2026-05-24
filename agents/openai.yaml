@@ -1,0 +1,4 @@
+interface:
+  display_name: "거제애광학교 가정통신문 HTML/PDF"
+  short_description: "거제애광학교 A4 가정통신문 HTML과 PDF를 생성합니다."
+  default_prompt: "거제애광학교 가정통신문을 HTML/PDF로 만들어줘."

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+{{ style }}
+  </style>
+</head>
+<body>
+  <div class="edit-toolbar" data-editor-ui>
+    <div class="edit-help">수정하기를 누른 뒤 글자를 클릭하여 고치세요. 붉은 점선은 A4 1쪽 끝입니다.</div>
+    <div class="edit-actions">
+      <button type="button" data-edit-toggle>수정하기</button>
+      <button type="button" data-save-html>저장하기</button>
+      <button type="button" data-print>인쇄하기</button>
+    </div>
+  </div>
+
+  <article class="notice-page">
+    <div class="notice-frame">
+      <header class="notice-header">
+        <div class="mark mark-left"><img src="{{ school_mark_src }}" alt="거제애광학교 마크"></div>
+        <h1>가 정 통 신 문</h1>
+        <div class="mark mark-right"><img src="{{ education_mark_src }}" alt="경남교육 마크"></div>
+      </header>
+
+      <section class="notice-meta" aria-label="가정통신문 기본 정보">
+        <div class="meta-label">제목</div>
+        <div class="meta-title editable" contenteditable="false">{{ title }}</div>
+        <div class="meta-label">담당</div>
+        <div class="meta-contact">
+          <span class="department-name editable" contenteditable="false">{{ department }}</span>
+          <span class="department-phone editable" contenteditable="false">{{ phone }}</span>
+        </div>
+      </section>
+
+      <main class="notice-body">
+{{ body_html }}
+      </main>
+
+      <footer class="notice-footer">
+        <p class="issue-date editable" contenteditable="false">{{ date }}</p>
+        <p class="principal editable" contenteditable="false">{{ principal }}</p>
+      </footer>
+
+{{ reply_html }}
+    </div>
+  </article>
+  <script>
+{{ editor_script }}
+  </script>
+</body>
+</html>
