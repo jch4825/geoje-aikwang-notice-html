@@ -7,6 +7,10 @@ description: Use when creating, editing, or exporting Geoje Aikwang School famil
 
 Create Geoje Aikwang School family notices as A4-printable single-file HTML and, when possible, PDF. Keep the school form fixed: school mark, centered `가 정 통 신 문`, education mark, title/department row, body, issue date, and `거제애광학교장`.
 
+## Minimum Requirement
+
+Generating new HTML/PDF requires Python available as `python`. Existing generated HTML files can still be opened, edited, and printed without Python.
+
 ## Workflow
 
 1. Collect or infer notice data from the user's request.
