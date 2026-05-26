@@ -119,6 +119,156 @@ def editor_script() -> str:
   var toggle = null;
   var save = null;
   var printButton = null;
+  var fontFamily = null;
+  var fontSize = null;
+  var formatButtons = [];
+  var deleteBlockButton = null;
+  var savedRange = null;
+
+  function editableAncestor(node) {
+    while (node && node !== document) {
+      if (node.nodeType === 1 && node.classList && node.classList.contains("editable")) {
+        return node;
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function selectionInsideEditable() {
+    var selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return false;
+    }
+    return Boolean(editableAncestor(selection.anchorNode) && editableAncestor(selection.focusNode));
+  }
+
+  function rememberSelection() {
+    var selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !selectionInsideEditable()) {
+      return;
+    }
+    savedRange = selection.getRangeAt(0).cloneRange();
+  }
+
+  function restoreSelection() {
+    if (!savedRange) {
+      return false;
+    }
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(savedRange);
+    return true;
+  }
+
+  function normalizeLegacyFontTags(root) {
+    root.querySelectorAll("font").forEach(function (font) {
+      var span = document.createElement("span");
+      var face = font.getAttribute("face");
+      var color = font.getAttribute("color");
+      var size = font.getAttribute("size");
+      if (face) {
+        span.style.fontFamily = face;
+      }
+      if (color) {
+        span.style.color = color;
+      }
+      if (font.style.fontSize) {
+        span.style.fontSize = font.style.fontSize;
+      } else if (size === "7") {
+        span.style.fontSize = "18pt";
+      }
+      while (font.firstChild) {
+        span.appendChild(font.firstChild);
+      }
+      font.replaceWith(span);
+    });
+  }
+
+  function convertFontSize(value) {
+    document.querySelectorAll('.editable font[size="7"]').forEach(function (font) {
+      font.style.fontSize = value;
+      font.removeAttribute("size");
+    });
+  }
+
+  function runCommand(command, value) {
+    if (!editing) {
+      return;
+    }
+    restoreSelection();
+    document.execCommand(command, false, command === "fontSize" ? "7" : value || null);
+    if (command === "fontSize" && value) {
+      convertFontSize(value);
+    }
+    rememberSelection();
+  }
+
+  function selectedNode() {
+    var selection = window.getSelection();
+    if (selection && selection.rangeCount > 0 && selectionInsideEditable()) {
+      return selection.anchorNode;
+    }
+    if (savedRange) {
+      return savedRange.startContainer;
+    }
+    return document.activeElement;
+  }
+
+  function closestElement(node, selector) {
+    if (!node) {
+      return null;
+    }
+    if (node.nodeType !== 1) {
+      node = node.parentNode;
+    }
+    if (!node || !node.closest) {
+      return null;
+    }
+    return node.closest(selector);
+  }
+
+  function deletionTargetFrom(node) {
+    var cell = closestElement(node, "td, th");
+    var row = cell ? cell.closest("tbody tr") : null;
+    if (row) {
+      return row;
+    }
+
+    var listItem = closestElement(node, ".notice-list li");
+    if (listItem) {
+      return listItem;
+    }
+
+    return closestElement(
+      node,
+      ".notice-body p, .notice-body h2, .notice-body .notice-note, .reply-section .reply-option, .reply-section .reply-student-line"
+    );
+  }
+
+  function removeEmptyList(listItem) {
+    var list = listItem ? listItem.closest(".notice-list") : null;
+    if (list && list.children.length === 0) {
+      list.remove();
+    }
+  }
+
+  function deleteSelectedBlock() {
+    if (!editing) {
+      return false;
+    }
+    restoreSelection();
+    var target = deletionTargetFrom(selectedNode());
+    if (!target) {
+      return false;
+    }
+    var listItem = target.matches && target.matches(".notice-list li") ? target : null;
+    target.remove();
+    removeEmptyList(listItem);
+    document.body.classList.add("compact-flow");
+    savedRange = null;
+    return true;
+  }
 
   function setEditing(next) {
     editing = next;
@@ -139,6 +289,7 @@ def editor_script() -> str:
   function saveHtml() {
     setEditing(false);
     var clone = document.documentElement.cloneNode(true);
+    normalizeLegacyFontTags(clone);
     clone.querySelectorAll(".editable").forEach(function (node) {
       node.setAttribute("contenteditable", "false");
     });
@@ -169,6 +320,10 @@ def editor_script() -> str:
     toggle = document.querySelector("[data-edit-toggle]");
     save = document.querySelector("[data-save-html]");
     printButton = document.querySelector("[data-print]");
+    fontFamily = document.querySelector("[data-font-family]");
+    fontSize = document.querySelector("[data-font-size]");
+    formatButtons = Array.prototype.slice.call(document.querySelectorAll("[data-format]"));
+    deleteBlockButton = document.querySelector("[data-delete-block]");
 
     if (toggle) {
       toggle.addEventListener("click", toggleEditing);
@@ -179,6 +334,45 @@ def editor_script() -> str:
     if (printButton) {
       printButton.addEventListener("click", printNotice);
     }
+    if (fontFamily) {
+      fontFamily.addEventListener("mousedown", rememberSelection);
+      fontFamily.addEventListener("change", function () {
+        if (fontFamily.value) {
+          runCommand("fontName", fontFamily.value);
+          fontFamily.value = "";
+        }
+      });
+    }
+    if (fontSize) {
+      fontSize.addEventListener("mousedown", rememberSelection);
+      fontSize.addEventListener("change", function () {
+        if (fontSize.value) {
+          runCommand("fontSize", fontSize.value);
+          fontSize.value = "";
+        }
+      });
+    }
+    formatButtons.forEach(function (button) {
+      button.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        rememberSelection();
+      });
+      button.addEventListener("click", function () {
+        runCommand(button.getAttribute("data-format"));
+      });
+    });
+    if (deleteBlockButton) {
+      deleteBlockButton.addEventListener("mousedown", function (event) {
+        event.preventDefault();
+        rememberSelection();
+      });
+      deleteBlockButton.addEventListener("click", deleteSelectedBlock);
+    }
+    document.addEventListener("selectionchange", function () {
+      if (editing) {
+        rememberSelection();
+      }
+    });
     setEditing(false);
     window.__geojeAikwangNoticeEditorReady = true;
   }
@@ -186,6 +380,7 @@ def editor_script() -> str:
   window.geojeAikwangNoticeEditor = {
     setEditing: setEditing,
     toggleEditing: toggleEditing,
+    deleteSelectedBlock: deleteSelectedBlock,
     saveHtml: saveHtml,
     printNotice: printNotice
   };

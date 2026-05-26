@@ -12,6 +12,26 @@
   <div class="edit-toolbar" data-editor-ui>
     <div class="edit-help">수정하기를 누른 뒤 글자를 클릭하여 고치세요. 붉은 점선은 A4 1쪽 끝입니다.</div>
     <div class="edit-actions">
+      <select data-font-family aria-label="글꼴">
+        <option value="">글꼴</option>
+        <option value="Malgun Gothic">맑은 고딕</option>
+        <option value="Gulim">굴림</option>
+        <option value="Dotum">돋움</option>
+        <option value="Batang">바탕</option>
+      </select>
+      <select data-font-size aria-label="글자 크기">
+        <option value="">크기</option>
+        <option value="10pt">10pt</option>
+        <option value="11pt">11pt</option>
+        <option value="12pt">12pt</option>
+        <option value="14pt">14pt</option>
+        <option value="16pt">16pt</option>
+        <option value="18pt">18pt</option>
+      </select>
+      <button type="button" data-format="bold" title="굵게">B</button>
+      <button type="button" data-format="italic" title="이탤릭">I</button>
+      <button type="button" data-format="underline" title="밑줄">U</button>
+      <button type="button" data-delete-block title="현재 문단, 목록 항목, 표 행 삭제">줄 삭제</button>
       <button type="button" data-edit-toggle>수정하기</button>
       <button type="button" data-save-html>저장하기</button>
       <button type="button" data-print>인쇄하기</button>

@@ -45,11 +45,14 @@ body {
 
 .edit-actions {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   flex: 0 0 auto;
 }
 
-.edit-actions button {
+.edit-actions button,
+.edit-actions select {
   min-height: 34px;
   padding: 0 12px;
   border: 1px solid #888;
@@ -60,7 +63,33 @@ body {
   cursor: pointer;
 }
 
-.edit-actions button:hover {
+.edit-actions select {
+  min-width: 88px;
+}
+
+.edit-actions [data-format] {
+  width: 34px;
+  padding: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.edit-actions [data-format="italic"] {
+  font-style: italic;
+}
+
+.edit-actions [data-format="underline"] {
+  text-decoration: underline;
+}
+
+.edit-actions [data-delete-block] {
+  padding: 0 10px;
+  border-color: #a05252;
+  color: #7a1f1f;
+}
+
+.edit-actions button:hover,
+.edit-actions select:hover {
   background: #f4f4f4;
 }
 
@@ -114,6 +143,7 @@ body.editing .editable:focus {
   display: flex;
   flex-direction: column;
   min-height: calc(297mm - 28mm);
+  padding-bottom: 15px;
   border: 1.5pt solid var(--line);
   background: var(--paper);
 }
@@ -122,15 +152,18 @@ body.editing .editable:focus {
   display: grid;
   grid-template-columns: 32mm 1fr 38mm;
   align-items: center;
-  gap: 8mm;
   min-height: 27mm;
   margin-bottom: 0;
-  padding: 0 3mm;
   border-bottom: 1.2pt solid var(--line);
 }
 
 .notice-header h1 {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
+  border-right: 1.2pt solid var(--line);
   text-align: center;
   font-size: 24pt;
   font-weight: 800;
@@ -141,7 +174,14 @@ body.editing .editable:focus {
   display: flex;
   align-items: center;
   justify-content: center;
+  align-self: stretch;
   height: 24mm;
+  min-height: 27mm;
+  padding: 1.5mm 2mm;
+}
+
+.mark-left {
+  border-right: 1.2pt solid var(--line);
 }
 
 .mark img {
@@ -281,6 +321,15 @@ thead {
   margin: 0 0 4mm;
 }
 
+body.compact-flow .notice-body {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+body.compact-flow .notice-footer {
+  margin-top: 0;
+}
+
 .principal {
   font-weight: 700;
   letter-spacing: 0;
@@ -416,7 +465,6 @@ thead {
 
   .notice-header {
     grid-template-columns: 52px 1fr 68px;
-    gap: 10px;
     min-height: 58px;
   }
 
@@ -426,6 +474,7 @@ thead {
 
   .mark {
     height: 52px;
+    min-height: 58px;
   }
 
   .notice-meta {
